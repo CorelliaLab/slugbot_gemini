@@ -22,8 +22,9 @@ jobs:
       - name: Assemble site
         run: |
           mkdir -p _site
-          cp slugbot_v4_open_perspective.html _site/slugbot_v4_open_perspective.html
-          cp slugbot_v4_open_perspective.html _site/index.html
+          cp slugbot_v5_teardrop_3d.html _site/slugbot_v5_teardrop_3d.html
+          cp slugbot_v5_teardrop_3d.html _site/index.html
+          if [ -d archive ]; then mkdir -p _site/archive && cp -r archive/. _site/archive/; fi
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
