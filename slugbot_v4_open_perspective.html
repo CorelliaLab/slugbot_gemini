@@ -1,0 +1,1832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slugbot v4 — Open Perspective</title>
+  <style>
+    /* ============================================================
+       Design Tokens — Calm Disney-Research-Inspired Palette
+       ============================================================ */
+    :root {
+      --bg: #faf8f5;
+      --surface: #ffffff;
+      --surface-alt: #f3efe9;
+      --ink: #1e293b;
+      --ink-muted: #475569;
+      --ink-subtle: #64748b;
+      --border: #e4dfd7;
+      --accent-blue: #3b5b6d;
+      --accent-blue-dark: #2c4654;
+      --accent-terra: #c97b63;
+      --accent-sage: #7c9a92;
+      --accent-amber: #d97706;
+      --serif: Georgia, "Times New Roman", Times, serif;
+      --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --radius: 10px;
+      --shadow-sm: 0 1px 3px rgba(30, 41, 59, 0.06);
+      --shadow-md: 0 6px 20px rgba(30, 41, 59, 0.07);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg);
+      color: var(--ink);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--serif);
+      font-size: 17px;
+      line-height: 1.72;
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Layout Container */
+    .container {
+      width: 100%;
+      max-width: 880px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--sans);
+      color: var(--ink);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    h1 {
+      font-size: clamp(1.85rem, 4vw, 2.55rem);
+      font-weight: 700;
+      margin: 10px 0 14px;
+    }
+
+    h2 {
+      font-size: clamp(1.35rem, 2.5vw, 1.65rem);
+      font-weight: 700;
+      margin: 0 0 16px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    h3 {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 22px 0 8px;
+    }
+
+    p {
+      margin: 0 0 16px;
+    }
+
+    a {
+      color: var(--accent-blue);
+      text-decoration: underline;
+      text-decoration-thickness: 1px;
+      text-underline-offset: 3px;
+    }
+
+    a:hover {
+      color: var(--accent-terra);
+    }
+
+    code {
+      font-family: var(--mono);
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--accent-blue-dark);
+    }
+
+    /* Header / Hero */
+    header.hero {
+      padding: 52px 0 30px;
+      text-align: center;
+    }
+
+    .kicker {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--accent-terra);
+      background: rgba(201, 123, 99, 0.11);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .tagline {
+      font-family: var(--serif);
+      font-size: clamp(1.02rem, 2vw, 1.18rem);
+      color: var(--ink-muted);
+      max-width: 720px;
+      margin: 0 auto 22px;
+      font-style: italic;
+    }
+
+    /* Authors & Footnotes */
+    .authors {
+      font-family: var(--sans);
+      font-size: 1.05rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 8px;
+    }
+
+    .authors sup {
+      color: var(--accent-blue);
+      font-weight: 700;
+    }
+
+    .footnotes {
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      color: var(--ink-subtle);
+      max-width: 680px;
+      margin: 0 auto 26px;
+      line-height: 1.5;
+    }
+
+    .footnotes span {
+      display: block;
+      margin-bottom: 2px;
+    }
+
+    /* Action Buttons Row */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      margin: 22px 0 8px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 999px;
+      text-decoration: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: var(--shadow-sm);
+      transition: all 0.16s ease;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary {
+      background: var(--accent-blue);
+      color: #ffffff;
+      border-color: var(--accent-blue);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-blue-dark);
+      color: #ffffff;
+      border-color: var(--accent-blue-dark);
+    }
+
+    /* Sections */
+    section {
+      padding: 34px 0;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Abstract Box */
+    .abstract-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--accent-blue);
+      border-radius: var(--radius);
+      padding: 24px 26px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .abstract-box p:last-child {
+      margin-bottom: 0;
+    }
+
+    .perspective-stamp {
+      font-style: italic;
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    /* ============================================================
+       Interactive Simulation Panel
+       ============================================================ */
+    .sim-wrapper {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (min-width: 780px) {
+      .sim-grid {
+        grid-template-columns: minmax(0, 1.35fr) minmax(250px, 0.85fr);
+      }
+    }
+
+    .canvas-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #17202a;
+      border-radius: 8px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      touch-action: manipulation;
+    }
+
+    #simCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      cursor: crosshair;
+    }
+
+    .sim-hud {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(95px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .hud-pill {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: var(--sans);
+      text-align: center;
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--ink-subtle);
+    }
+
+    .hud-val {
+      display: block;
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sim-controls {
+      font-family: var(--sans);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 5px;
+    }
+
+    .control-group label span {
+      font-family: var(--mono);
+      color: var(--accent-blue);
+      font-weight: 600;
+    }
+
+    .control-group select {
+      width: 100%;
+      padding: 9px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      font-weight: 500;
+    }
+
+    .control-group input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .sim-btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .sim-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .sim-hint {
+      font-family: var(--sans);
+      font-size: 0.78rem;
+      color: var(--ink-subtle);
+      background: var(--surface-alt);
+      padding: 8px 10px;
+      border-radius: 6px;
+      line-height: 1.45;
+    }
+
+    /* ============================================================
+       Charts Section
+       ============================================================ */
+    .chart-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .chart-title {
+      font-family: var(--sans);
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 4px;
+      color: var(--ink);
+    }
+
+    .chart-sub {
+      font-family: var(--sans);
+      font-size: 0.84rem;
+      color: var(--ink-subtle);
+      margin: 0 0 14px;
+    }
+
+    .chart-svg-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .chart-svg-wrap svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-width: 780px;
+      margin: 0 auto;
+    }
+
+    .chart-caption {
+      font-family: var(--serif);
+      font-size: 0.9rem;
+      color: var(--ink-muted);
+      margin: 12px 0 0;
+      line-height: 1.55;
+    }
+
+    /* ============================================================
+       Tables (BOM)
+       ============================================================ */
+    .table-wrap {
+      overflow-x: auto;
+      margin: 16px 0;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-family: var(--sans);
+      font-size: 0.88rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .num {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      font-family: var(--mono);
+    }
+
+    .total-row td {
+      font-weight: 700;
+      background: rgba(59, 91, 109, 0.06);
+    }
+
+    /* ============================================================
+       Code / Copy Boxes
+       ============================================================ */
+    .code-box {
+      position: relative;
+      background: #1e293b;
+      color: #f1f5f9;
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      font-family: var(--mono);
+      font-size: 0.83rem;
+      line-height: 1.55;
+      overflow-x: auto;
+      margin: 12px 0;
+    }
+
+    .code-box pre {
+      margin: 0;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      font-family: var(--sans);
+      font-size: 0.76rem;
+      font-weight: 600;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.1);
+      color: #ffffff;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Inspirations Grid */
+    .insp-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    @media (min-width: 640px) {
+      .insp-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .insp-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .insp-tag {
+      display: inline-block;
+      font-family: var(--sans);
+      font-size: 0.7rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-sage);
+      margin-bottom: 6px;
+    }
+
+    .insp-card h3 {
+      margin: 0 0 6px;
+      font-size: 1rem;
+    }
+
+    .insp-card p {
+      font-size: 0.92rem;
+      color: var(--ink-muted);
+      margin: 0;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 30px 0 48px;
+      margin-top: 24px;
+      font-family: var(--sans);
+      font-size: 0.83rem;
+      color: var(--ink-subtle);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Toast Notification */
+    #toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: var(--ink);
+      color: #ffffff;
+      font-family: var(--sans);
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 8px;
+      box-shadow: var(--shadow-md);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      z-index: 100;
+    }
+
+    #toast.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ============================================================
+       1 & 2 & 3. Header: Kicker, Title, Tagline, Authors, Actions
+       ============================================================ -->
+  <header class="hero">
+    <div class="container">
+      <div class="kicker">Perspective &middot; December 4, 2026</div>
+      <h1>Slugbot v4: Body-Map Gradient Fitting Lets a Contact-First Robot Swarm Outperform Lone Robots</h1>
+      <p class="tagline">
+        Wheeled robots sharing only physical contact build private gossip body maps, fit a spatial gradient across noisy plume readings, and carry sensor-blind teammates through local clutter.
+      </p>
+
+      <div class="authors">
+        Von Simmons<sup>*</sup> &middot; Gemini<sup>&dagger;</sup>
+      </div>
+      <div class="footnotes">
+        <span><sup>*</sup>Independent researcher &middot; Contact: <a href="https://github.com/CorelliaLab/slugbot_recursive/issues" target="_blank" rel="noopener">open an issue</a></span>
+        <span><sup>&dagger;</sup>Google, AI collaborator (v4 simulation, sweeps, figures, hardware notes, drafting, site). Builds on Slugbot v1&ndash;v3 by Von Simmons and Claude Opus 5.5 (Anthropic).</span>
+      </div>
+
+      <nav class="btn-row" aria-label="Page sections">
+        <a href="#sim" class="btn btn-primary">Run Interactive Sim</a>
+        <a href="#findings" class="btn">What We Found</a>
+        <a href="#hardware" class="btn">Build One ($164)</a>
+        <a href="#inspirations" class="btn">Inspirations</a>
+        <a href="#citation" class="btn">Citation</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ============================================================
+         4. Abstract
+         ============================================================ -->
+    <section id="abstract">
+      <h2>Abstract</h2>
+      <div class="abstract-box">
+        <p>
+          In Slugbot v3, a decentralized <em>Dictyostelium</em>-inspired swarm built contact-gossip body maps and migrated toward a lamp, yet a lone robot still outperformed the collective on both bright and dim lamps. Slugbot v4 tests a regime where being a multi-robot slug pays off: localizing a noisy, locally shadowed scalar plume when 40% of the swarm is sensor-blind. Using the same closed sensing contract and single-file simulation harness, each robot exchanges contact lists only with touching neighbors, reconstructs a local body map, and fits a 2D spatial plane across sighted teammates' plume readings to steer the group.
+        </p>
+        <p>
+          Across 20 paired seeds, Slugbot v4 (body-map plane fit) reaches <strong>65.5% &plusmn; 38.3%</strong> overall culmination (<strong>66.4%</strong> sighted, <strong>63.8%</strong> blind), outperforming a temporally smoothed lone robot (<code>lone_ema</code>, 2.5&nbsp;s EMA: <strong>47.0% &plusmn; 11.1%</strong> overall; 56.6% sighted, 31.6% blind), touch-only cohesion without a map (<strong>44.2% &plusmn; 11.7%</strong>; 54.2% sighted, 29.2% blind), and a BEECLUST wait-on-hit baseline (<strong>4.2% &plusmn; 4.9%</strong>; 3.0% sighted, 5.9% blind). The collective gain is bimodal: the high 38.3% s.d. reflects runs where early off-axis drift carries the entire cohesive group away from the source. Separately, a fixed-<em>N</em>=24 corridor aspect-ratio sweep decouples hop diameter from swarm size, showing minimum gossip rate scales as <em>f</em> &prop; <em>D</em><sup>1.13</sup> (from 2.24&nbsp;Hz at 6&times;4 to 7.28&nbsp;Hz at 24&times;1). <span class="perspective-stamp">This is a perspective, not a result.</span>
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         5. Live Embedded Interactive Simulation
+         ============================================================ -->
+    <section id="sim">
+      <h2>Try it in your browser &mdash; v5 Plume &amp; Blind-Sensor Swarm</h2>
+      <div class="sim-wrapper">
+        <div class="sim-grid">
+          <div>
+            <div class="canvas-frame">
+              <canvas id="simCanvas" width="600" height="600" aria-label="Interactive Slugbot v4 Plume Simulation"></canvas>
+            </div>
+            <div class="sim-hud" aria-live="polite">
+              <div class="hud-pill">
+                <span class="hud-label">Time</span>
+                <span class="hud-val" id="hudTime">0.0 s</span>
+              </div>
+              <div class="hud-pill">
+                <span class="hud-label">Culminated</span>
+                <span class="hud-val" id="hudAll">0%</span>
+              </div>
+              <div class="hud-pill">
+                <span class="hud-label">Sighted</span>
+                <span class="hud-val" id="hudSighted">0%</span>
+              </div>
+              <div class="hud-pill">
+                <span class="hud-label">Blind</span>
+                <span class="hud-val" id="hudBlind">0%</span>
+              </div>
+              <div class="hud-pill">
+                <span class="hud-label">Sel. Map Size</span>
+                <span class="hud-val" id="hudMap">&mdash;</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sim-controls">
+            <div class="control-group">
+              <label for="modeSelect">Controller Mode</label>
+              <select id="modeSelect">
+                <option value="slug_gfit" selected>Slugbot v4 (body-map plane fit)</option>
+                <option value="lone_ema">Lone robot (2.5 s EMA filter)</option>
+                <option value="touch_only">Touch-only (no body map)</option>
+                <option value="beeclust">BEECLUST (wait-on-hit)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label for="blindSlider">Blind Sensors <span id="blindVal">40%</span></label>
+              <input id="blindSlider" type="range" min="0" max="70" step="5" value="40" />
+            </div>
+
+            <div class="control-group">
+              <label for="noiseSlider">Sensor Noise (&sigma;) <span id="noiseVal">0.22</span></label>
+              <input id="noiseSlider" type="range" min="0" max="0.45" step="0.01" value="0.22" />
+            </div>
+
+            <div class="control-group">
+              <label for="biasSlider">Compass Bias s.d. <span id="biasVal">7&deg;</span></label>
+              <input id="biasSlider" type="range" min="0" max="45" step="1" value="7" />
+            </div>
+
+            <div class="control-group">
+              <label for="nSlider">Swarm Size N <span id="nVal">20</span></label>
+              <input id="nSlider" type="range" min="10" max="36" step="2" value="20" />
+            </div>
+
+            <div class="sim-btn-row">
+              <button id="resetBtn" class="btn btn-primary" type="button">Reset / New Seed</button>
+              <button id="pauseBtn" class="btn" type="button">Pause</button>
+            </div>
+
+            <div class="sim-legend">
+              <span class="legend-item"><span class="dot" style="background:#3b5b6d;"></span>Sighted</span>
+              <span class="legend-item"><span class="dot" style="background:#c97b63;"></span>Blind</span>
+              <span class="legend-item"><span class="dot" style="background:#7c9a92;"></span>Culminated</span>
+              <span class="legend-item"><span class="dot" style="background:#f59e0b;"></span>Selected Map</span>
+            </div>
+
+            <div class="sim-hint">
+              <strong>Inspect a robot:</strong> Click or tap any robot to highlight its private contact-gossip body map in orange. The warm glow at right <code>(50,30)</code> is the plume source with its culmination ring; the two dark discs at <code>(28,26)</code> and <code>(34,35)</code> are local clutter shadow depressions.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         6. What We Found (3 Crisp Data-Driven SVG Charts)
+         ============================================================ -->
+    <section id="findings">
+      <h2>What We Found</h2>
+
+      <!-- Chart 1: Grouped Bar Chart -->
+      <div class="chart-card">
+        <div class="chart-title">1. Noisy Cluttered Plume Culmination (20 Paired Seeds, 40% Blind)</div>
+        <div class="chart-sub">Fraction of swarm reaching the plume culmination ring within 120 s (All / Sighted / Blind)</div>
+        <div class="chart-svg-wrap" id="chart1"></div>
+        <p class="chart-caption">
+          Fitting a spatial plane across the contact-gossip body map lets Slugbot v4 carry blind teammates (63.8%) nearly as reliably as sighted ones (66.4%). However, the 38.3% overall s.d. exposes a bimodal failure mode: when early noise tilts the whole body map off-axis, the cohesive slug can drift away together.
+        </p>
+      </div>
+
+      <!-- Chart 2: Log-Log Scaling Plot -->
+      <div class="chart-card">
+        <div class="chart-title">2. Corridor Aspect-Ratio Sweep at Fixed N = 24</div>
+        <div class="chart-sub">Minimum gossip rate required for &ge;90% map completeness vs. topological hop diameter D</div>
+        <div class="chart-svg-wrap" id="chart2"></div>
+        <p class="chart-caption">
+          Holding swarm size fixed at N = 24 while elongating the body from a 6&times;4 mound (D = 8, 2.24 Hz) to a 24&times;1 chain (D = 23, 7.28 Hz) cleanly isolates hop diameter from N. The fitted power law scales as <em>f</em><sub>min</sub> &prop; <em>D</em><sup>1.13</sup>.
+        </p>
+      </div>
+
+      <!-- Chart 3: Compass Calibration Bias Sweep -->
+      <div class="chart-card">
+        <div class="chart-title">3. Compass Calibration Bias Sweep</div>
+        <div class="chart-sub">Overall culmination rate vs. per-robot power-up yaw bias s.d. (&sigma;<sub>yaw</sub>)</div>
+        <div class="chart-svg-wrap" id="chart3"></div>
+        <p class="chart-caption">
+          Body-map plane fitting tolerates moderate per-robot compass misalignment up to ~17&deg; (54.5% vs. 59.0% at 0&deg;), but degrades sharply at 28.6&deg; (36.5%) and 45.8&deg; (30.0%) as relative contact bearings warp the reconstructed map geometry.
+        </p>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         7. Build One ($164 Hardware Starting Point)
+         ============================================================ -->
+    <section id="hardware">
+      <h2>Build One ($164)</h2>
+      <div class="card">
+        <p>
+          The decentralized Slugbot v4 node is designed around off-the-shelf hobbyist parts: an <strong>ESP32-S3</strong> running ESP-NOW for local contact-paired gossip, an <strong>8-sector Velostat bumper ring</strong> read through an analog mux, a <strong>TB6612FNG</strong> dual motor driver on a compact mecanum chassis, and a <strong>BNO085 9-DOF IMU</strong> for stabilized heading.
+        </p>
+        <p>
+          Our compass-bias sweep sets a concrete bench target: per-robot yaw calibration must stay under <strong>&lt;17&deg;</strong> s.d. (easily met by a BNO085 magnetometer after a simple figure-eight hard-iron calibration) before body-map plane fitting loses its advantage over lone robots.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Subsystem</th>
+                <th>Key Component</th>
+                <th>Role in v4</th>
+                <th class="num">Est. Cost</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Compute &amp; Radio</td>
+                <td>ESP32-S3 DevKitC-1</td>
+                <td>Closed <code>makeBrain()</code> + ESP-NOW gossip</td>
+                <td class="num">$14</td>
+              </tr>
+              <tr>
+                <td>Heading</td>
+                <td>BNO085 9-DOF IMU</td>
+                <td>Compass frame (&lt;17&deg; yaw bias target)</td>
+                <td class="num">$25</td>
+              </tr>
+              <tr>
+                <td>Touch Skin</td>
+                <td>8-sector Velostat ring + CD74HC4067</td>
+                <td>Contact direction &amp; neighbor pairing trigger</td>
+                <td class="num">$18</td>
+              </tr>
+              <tr>
+                <td>Mobility</td>
+                <td>TB6612FNG + 4&times; N20 mecanum kit</td>
+                <td>Omnidirectional crawling &amp; mound pushing</td>
+                <td class="num">$56</td>
+              </tr>
+              <tr>
+                <td>Plume / Light</td>
+                <td>Photodiode / VOC breakout + piezo</td>
+                <td>Scalar plume reading + acoustic click relay</td>
+                <td class="num">$19</td>
+              </tr>
+              <tr>
+                <td>Power &amp; Frame</td>
+                <td>2S 18650 Li-ion, 5V buck, 3D-printed shell</td>
+                <td>~90 min bench runtime, 120 mm diameter</td>
+                <td class="num">$32</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="3">Estimated Decentralized Node Total (qty 1)</td>
+                <td class="num">$164</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         8. Use It With Your AI Agent
+         ============================================================ -->
+    <section id="agent">
+      <h2>Use It With Your AI Agent</h2>
+      <p>
+        This repository is structured as a preprompt. Clone it, point your coding agent at <code>AGENTS.md</code>, and ask it to extend the closed <code>makeBrain()</code> contract or run new ablations:
+      </p>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="agentSnippet">Copy</button>
+        <pre id="agentSnippet">git clone https://github.com/CorelliaLab/slugbot_recursive.git
+cd slugbot_recursive
+
+# Prompt for your coding agent:
+"Read AGENTS.md and experiments/test_contract.mjs. Add a quorum filter so
+slug_gfit rejects body-map gradients when fewer than 4 sighted robots are in
+the map, verify test_contract.mjs passes, and run a 20-seed paired sweep."</pre>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         9. Inspirations (not part of this project's work)
+         ============================================================ -->
+    <section id="inspirations">
+      <h2>Inspirations (not part of this project's work)</h2>
+      <p>
+        These works sparked the original Slugbot concept and its biological framing. They are credited here purely as inspiration and are not part of this project's artifacts.
+      </p>
+      <div class="insp-grid">
+        <div class="insp-card">
+          <span class="insp-tag">Video Inspiration</span>
+          <h3>Ze Frank (2022) &mdash; True Facts: Slime Molds</h3>
+          <p>
+            An accessible, vivid visual tour of <em>Dictyostelium discoideum</em> aggregation waves, slug migration, and fruiting-body culmination that sparked the question: <em>what if a wheeled swarm coordinated purely through touch?</em>
+          </p>
+        </div>
+        <div class="insp-card">
+          <span class="insp-tag">Literature Inspiration</span>
+          <h3>Burns et al. (2022) &mdash; Collective Sensing &amp; Amoeba Swarming</h3>
+          <p>
+            Work on emergent collective behavior and decentralized sensing in biological and robotic collectives, inspiring the framing of contact-first body maps as a spatial filter over noisy local measurements.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         10. A Note on How This Was Made & Citation
+         ============================================================ -->
+    <section id="made">
+      <h2>A Note on How This Was Made</h2>
+      <div class="card">
+        <p>
+          Slugbot began as a shelved idea for a contact-first <em>Dictyostelium</em> robot swarm and evolved through three earlier open perspectives (v1&ndash;v3) built by Von Simmons and Claude Opus 5.5 (Anthropic). In v4, Von Simmons set the research direction&mdash;finding a regime where being a slug genuinely beats a lone robot, decoupling hop diameter from swarm size, and testing compass bias&mdash;while Gemini (Google) implemented the v4 plume simulation, paired-seed sweeps, SVG figures, hardware notes, and this single-file project page.
+        </p>
+        <p style="margin-bottom:0;">
+          Every number reported in the abstract and charts comes directly from our seeded simulation sweeps rather than hand-tuned estimates, and the bimodal failure mode of <code>slug_gfit</code> is reported alongside its mean advantage.
+        </p>
+      </div>
+    </section>
+
+    <section id="citation">
+      <h2>Citation</h2>
+      <div class="code-box">
+        <button class="copy-btn" type="button" data-copy="bibtexText">Copy</button>
+        <pre id="bibtexText">@misc{simmons2026slugbotv4,
+  title        = {Slugbot v4: Body-Map Gradient Fitting Lets a Contact-First Robot Swarm Outperform Lone Robots},
+  author       = {Simmons, Von and Gemini},
+  year         = {2026},
+  month        = dec,
+  howpublished = {Open Perspective},
+  note         = {Released December 4, 2026. Builds on Slugbot v1--v3 by Von Simmons and Claude Opus 5.5.},
+  url          = {https://corellialab.github.io/slugbot_recursive/}
+}</pre>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="container">
+      <div>Code licensed under <strong>MIT</strong> &middot; Paper, docs, figures &amp; site under <strong>CC BY 4.0</strong></div>
+      <div>Open Perspective format &middot; Single-file HTML with zero external frameworks &middot; December 4, 2026</div>
+    </div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite">Copied to clipboard</div>
+
+  <!-- ============================================================
+       JavaScript: Closed-Brain Simulation, SVG Charts & Copy Logic
+       ============================================================ -->
+  <script>
+    (function () {
+      "use strict";
+
+      /* ----------------------------------------------------------
+         Utility: Toast & Clipboard (execCommand fallback for iframes)
+         ---------------------------------------------------------- */
+      const toastEl = document.getElementById("toast");
+      let toastTimer = null;
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toastEl.classList.remove("show"), 1800);
+      }
+
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.getAttribute("data-copy");
+          const text = document.getElementById(targetId).textContent;
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          try {
+            document.execCommand("copy");
+            showToast("Copied to clipboard");
+          } catch (e) {
+            showToast("Press Ctrl/Cmd+C to copy");
+          }
+          document.body.removeChild(ta);
+        });
+      });
+
+      /* ----------------------------------------------------------
+         Seeded PRNG (Mulberry32) & Gaussian Helper
+         ---------------------------------------------------------- */
+      function mulberry32(seed) {
+        let a = seed >>> 0;
+        return function () {
+          a |= 0;
+          a = (a + 0x6d2b79f5) | 0;
+          let t = Math.imul(a ^ (a >>> 15), 1 | a);
+          t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+          return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+      }
+
+      function randn(rng) {
+        let u = 0, v = 0;
+        while (u === 0) u = rng();
+        while (v === 0) v = rng();
+        return Math.sqrt(-2.0 * Math.log(u)) * Math.cos(2.0 * Math.PI * v);
+      }
+
+      /* ----------------------------------------------------------
+         World Constants (60 x 60 world units mapped to 600 x 600 px)
+         ---------------------------------------------------------- */
+      const WORLD_W = 60;
+      const WORLD_H = 60;
+      const SRC = { x: 50, y: 30, rCulm: 6.5 };
+      const SHADOWS = [
+        { x: 28, y: 26, r: 5.4, depth: 0.44 },
+        { x: 34, y: 35, r: 5.4, depth: 0.44 }
+      ];
+      const ROBOT_R = 1.05;
+      const CONTACT_DIST = 2.55 * ROBOT_R;
+      const DT = 0.05;
+
+      function samplePlume(x, y) {
+        const dx = x - SRC.x;
+        const dy = y - SRC.y;
+        const d = Math.hypot(dx, dy);
+        // Smooth Gaussian-like plume with long tail
+        let val = Math.exp(-(d * d) / (2 * 22 * 22));
+        // Subtract local clutter shadow depressions
+        for (let i = 0; i < SHADOWS.length; i++) {
+          const s = SHADOWS[i];
+          const ds = Math.hypot(x - s.x, y - s.y);
+          val -= s.depth * Math.exp(-(ds * ds) / (2 * s.r * s.r));
+        }
+        return Math.max(0, Math.min(1, val));
+      }
+
+      /* ----------------------------------------------------------
+         Closed Robot Brain: makeBrain(P)
+         Reads ONLY obs = { dt, id, blind, heading, plume, contacts, inbox, culminated }
+         ---------------------------------------------------------- */
+      function makeBrain(P) {
+        // Private robot memory
+        const mem = {
+          ema: null,
+          prevEma: null,
+          wanderAngle: Math.random() * Math.PI * 2,
+          wanderTimer: 0,
+          waitTimer: 0,
+          // Private gossip map: id -> { dx, dy, val, blind, age }
+          map: new Map(),
+          gossipTimer: 0
+        };
+
+        return function step(obs) {
+          const dt = obs.dt;
+
+          // Update EMA for sighted robots
+          if (!obs.blind && obs.plume !== null) {
+            const alpha = dt / 2.5;
+            if (mem.ema === null) {
+              mem.ema = obs.plume;
+              mem.prevEma = obs.plume;
+            } else {
+              mem.prevEma = mem.ema;
+              mem.ema = mem.ema + alpha * (obs.plume - mem.ema);
+            }
+          }
+
+          // Culminated robots hold gently in place
+          if (obs.culminated) {
+            return { vx: 0, vy: 0, outbox: null, mapIds: Array.from(mem.map.keys()) };
+          }
+
+          // Age and prune private body map
+          const TTL = 3.2;
+          for (const [k, entry] of mem.map.entries()) {
+            entry.age += dt;
+            if (entry.age > TTL) mem.map.delete(k);
+          }
+
+          // Ingest direct physical contacts (relative vector in compass frame)
+          for (let i = 0; i < obs.contacts.length; i++) {
+            const c = obs.contacts[i];
+            const ang = obs.heading + c.relAngle;
+            const dx = Math.cos(ang) * c.dist;
+            const dy = Math.sin(ang) * c.dist;
+            mem.map.set(c.id, {
+              dx,
+              dy,
+              val: c.blind ? null : c.val,
+              blind: c.blind,
+              age: 0
+            });
+          }
+
+          // Ingest multi-hop gossip entries from touching neighbors
+          if (P.mode === "slug_gfit") {
+            for (let i = 0; i < obs.inbox.length; i++) {
+              const msg = obs.inbox[i];
+              const sender = mem.map.get(msg.fromId);
+              if (!sender) continue;
+              for (let j = 0; j < msg.entries.length; j++) {
+                const e = msg.entries[j];
+                if (e.id === obs.id) continue;
+                const newAge = e.age + dt;
+                if (newAge > TTL) continue;
+                const prev = mem.map.get(e.id);
+                if (!prev || newAge < prev.age) {
+                  mem.map.set(e.id, {
+                    dx: sender.dx + e.dx,
+                    dy: sender.dy + e.dy,
+                    val: e.val,
+                    blind: e.blind,
+                    age: newAge
+                  });
+                }
+              }
+            }
+          }
+
+          let vx = 0;
+          let vy = 0;
+          const SPEED = 4.6;
+
+          /* --- MODE 1: Slugbot v4 (body-map plane fit) --- */
+          if (P.mode === "slug_gfit") {
+            // Collect sighted samples (self + body map)
+            const pts = [];
+            if (!obs.blind && mem.ema !== null) {
+              pts.push({ x: 0, y: 0, z: mem.ema });
+            }
+            let comX = 0, comY = 0, count = 0;
+            for (const entry of mem.map.values()) {
+              comX += entry.dx;
+              comY += entry.dy;
+              count++;
+              if (!entry.blind && entry.val !== null) {
+                pts.push({ x: entry.dx, y: entry.dy, z: entry.val });
+              }
+            }
+
+            // 2D least-squares plane fit: z = a*x + b*y + c
+            let gx = 0, gy = 0, hasGrad = false;
+            if (pts.length >= 3) {
+              let mx = 0, my = 0, mz = 0;
+              for (const p of pts) { mx += p.x; my += p.y; mz += p.z; }
+              mx /= pts.length; my /= pts.length; mz /= pts.length;
+              let sxx = 0, syy = 0, sxy = 0, sxz = 0, syz = 0;
+              for (const p of pts) {
+                const dx = p.x - mx, dy = p.y - my, dz = p.z - mz;
+                sxx += dx * dx; syy += dy * dy; sxy += dx * dy;
+                sxz += dx * dz; syz += dy * dz;
+              }
+              const det = sxx * syy - sxy * sxy;
+              if (det > 0.15) {
+                gx = (syy * sxz - sxy * syz) / det;
+                gy = (-sxy * sxz + sxx * syz) / det;
+                const gmag = Math.hypot(gx, gy);
+                if (gmag > 0.001) {
+                  gx /= gmag;
+                  gy /= gmag;
+                  hasGrad = true;
+                }
+              }
+            }
+
+            // Cohesion toward private body-map COM
+            let cohX = 0, cohY = 0;
+            if (count > 0) {
+              comX /= count;
+              comY /= count;
+              const dCom = Math.hypot(comX, comY);
+              if (dCom > 0.8) {
+                cohX = (comX / dCom) * 1.45;
+                cohY = (comY / dCom) * 1.45;
+              }
+            }
+
+            if (hasGrad) {
+              vx = gx * SPEED * 0.85 + cohX;
+              vy = gy * SPEED * 0.85 + cohY;
+            } else {
+              // Gentle persistent wander if isolated
+              mem.wanderTimer -= dt;
+              if (mem.wanderTimer <= 0) {
+                mem.wanderAngle += (Math.random() - 0.5) * 1.4;
+                mem.wanderTimer = 0.6;
+              }
+              vx = Math.cos(mem.wanderAngle) * SPEED * 0.65 + cohX;
+              vy = Math.sin(mem.wanderAngle) * SPEED * 0.65 + cohY;
+            }
+          }
+
+          /* --- MODE 2: Lone robot (2.5 s EMA filter) --- */
+          else if (P.mode === "lone_ema") {
+            mem.wanderTimer -= dt;
+            if (!obs.blind && mem.ema !== null && mem.prevEma !== null) {
+              const delta = mem.ema - mem.prevEma;
+              if (delta < -0.0005 && mem.wanderTimer <= 0) {
+                // Tumble when EMA drops
+                mem.wanderAngle += (Math.random() > 0.5 ? 1 : -1) * (0.9 + Math.random() * 1.4);
+                mem.wanderTimer = 0.45;
+              } else if (mem.wanderTimer <= 0) {
+                mem.wanderAngle += (Math.random() - 0.5) * 0.35;
+                mem.wanderTimer = 0.35;
+              }
+            } else {
+              // Blind lone robot: pure random walk
+              if (mem.wanderTimer <= 0) {
+                mem.wanderAngle += (Math.random() - 0.5) * 1.6;
+                mem.wanderTimer = 0.6;
+              }
+            }
+            vx = Math.cos(mem.wanderAngle) * SPEED;
+            vy = Math.sin(mem.wanderAngle) * SPEED;
+          }
+
+          /* --- MODE 3: Touch-only (no body map) --- */
+          else if (P.mode === "touch_only") {
+            let cohX = 0, cohY = 0;
+            if (obs.contacts.length > 0) {
+              for (const c of obs.contacts) {
+                const ang = obs.heading + c.relAngle;
+                cohX += Math.cos(ang);
+                cohY += Math.sin(ang);
+              }
+              cohX /= obs.contacts.length;
+              cohY /= obs.contacts.length;
+            }
+            mem.wanderTimer -= dt;
+            if (!obs.blind && mem.ema !== null && mem.prevEma !== null) {
+              if (mem.ema - mem.prevEma < -0.0006 && mem.wanderTimer <= 0) {
+                mem.wanderAngle += (Math.random() > 0.5 ? 1 : -1) * (0.8 + Math.random() * 1.3);
+                mem.wanderTimer = 0.45;
+              }
+            } else if (mem.wanderTimer <= 0) {
+              mem.wanderAngle += (Math.random() - 0.5) * 1.5;
+              mem.wanderTimer = 0.55;
+            }
+            vx = Math.cos(mem.wanderAngle) * SPEED * 0.8 + cohX * 1.1;
+            vy = Math.sin(mem.wanderAngle) * SPEED * 0.8 + cohY * 1.1;
+          }
+
+          /* --- MODE 4: BEECLUST (wait-on-hit) --- */
+          else if (P.mode === "beeclust") {
+            if (mem.waitTimer > 0) {
+              mem.waitTimer -= dt;
+              vx = 0;
+              vy = 0;
+            } else {
+              if (obs.contacts.length > 0) {
+                const reading = (!obs.blind && obs.plume !== null) ? obs.plume : 0.08;
+                mem.waitTimer = 0.4 + 4.5 * reading * reading;
+                mem.wanderAngle += Math.PI + (Math.random() - 0.5) * 1.2;
+              }
+              vx = Math.cos(mem.wanderAngle) * SPEED;
+              vy = Math.sin(mem.wanderAngle) * SPEED;
+            }
+          }
+
+          // Clamp speed
+          const mag = Math.hypot(vx, vy);
+          if (mag > SPEED) {
+            vx = (vx / mag) * SPEED;
+            vy = (vy / mag) * SPEED;
+          }
+
+          // Prepare gossip outbox
+          let outbox = null;
+          mem.gossipTimer += dt;
+          if (P.mode === "slug_gfit" && mem.gossipTimer >= 0.2) {
+            mem.gossipTimer = 0;
+            const entries = [];
+            for (const [id, e] of mem.map.entries()) {
+              entries.push({ id, dx: e.dx, dy: e.dy, val: e.val, blind: e.blind, age: e.age });
+            }
+            outbox = { fromId: obs.id, entries };
+          }
+
+          return { vx, vy, outbox, mapIds: Array.from(mem.map.keys()) };
+        };
+      }
+
+      /* ----------------------------------------------------------
+         Simulation Engine & Canvas Renderer
+         ---------------------------------------------------------- */
+      const canvas = document.getElementById("simCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const modeSelect = document.getElementById("modeSelect");
+      const blindSlider = document.getElementById("blindSlider");
+      const noiseSlider = document.getElementById("noiseSlider");
+      const biasSlider = document.getElementById("biasSlider");
+      const nSlider = document.getElementById("nSlider");
+      const resetBtn = document.getElementById("resetBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+
+      const blindVal = document.getElementById("blindVal");
+      const noiseVal = document.getElementById("noiseVal");
+      const biasVal = document.getElementById("biasVal");
+      const nVal = document.getElementById("nVal");
+
+      const hudTime = document.getElementById("hudTime");
+      const hudAll = document.getElementById("hudAll");
+      const hudSighted = document.getElementById("hudSighted");
+      const hudBlind = document.getElementById("hudBlind");
+      const hudMap = document.getElementById("hudMap");
+
+      let seed = 42;
+      let rng = mulberry32(seed);
+      let robots = [];
+      let simTime = 0;
+      let paused = false;
+      let selectedId = null;
+
+      // Pre-render static background plume + clutter shadows onto an offscreen canvas
+      const bgCanvas = document.createElement("canvas");
+      bgCanvas.width = 600;
+      bgCanvas.height = 600;
+      const bgCtx = bgCanvas.getContext("2d");
+
+      function renderBackgroundField() {
+        const img = bgCtx.createImageData(600, 600);
+        const data = img.data;
+        for (let py = 0; py < 600; py++) {
+          const wy = (py / 600) * WORLD_H;
+          for (let px = 0; px < 600; px++) {
+            const wx = (px / 600) * WORLD_W;
+            const v = samplePlume(wx, wy);
+            // Dark slate base -> warm amber/terracotta glow
+            const r = Math.round(22 + v * 175);
+            const g = Math.round(32 + v * 118);
+            const b = Math.round(44 + v * 58);
+            const idx = (py * 600 + px) * 4;
+            data[idx] = r;
+            data[idx + 1] = g;
+            data[idx + 2] = b;
+            data[idx + 3] = 255;
+          }
+        }
+        bgCtx.putImageData(img, 0, 0);
+
+        // Draw subtle grid
+        bgCtx.strokeStyle = "rgba(255,255,255,0.05)";
+        bgCtx.lineWidth = 1;
+        for (let i = 100; i < 600; i += 100) {
+          bgCtx.beginPath(); bgCtx.moveTo(i, 0); bgCtx.lineTo(i, 600); bgCtx.stroke();
+          bgCtx.beginPath(); bgCtx.moveTo(0, i); bgCtx.lineTo(600, i); bgCtx.stroke();
+        }
+
+        // Draw clutter shadow markers
+        SHADOWS.forEach((s) => {
+          bgCtx.beginPath();
+          bgCtx.arc(s.x * 10, s.y * 10, s.r * 10, 0, Math.PI * 2);
+          bgCtx.strokeStyle = "rgba(15, 23, 42, 0.55)";
+          bgCtx.setLineDash([4, 4]);
+          bgCtx.lineWidth = 1.5;
+          bgCtx.stroke();
+          bgCtx.setLineDash([]);
+        });
+
+        // Draw culmination ring around source
+        bgCtx.beginPath();
+        bgCtx.arc(SRC.x * 10, SRC.y * 10, SRC.rCulm * 10, 0, Math.PI * 2);
+        bgCtx.strokeStyle = "rgba(250, 248, 245, 0.75)";
+        bgCtx.setLineDash([6, 4]);
+        bgCtx.lineWidth = 2;
+        bgCtx.stroke();
+        bgCtx.setLineDash([]);
+
+        // Labels
+        bgCtx.font = "600 12px -apple-system, sans-serif";
+        bgCtx.fillStyle = "rgba(255,255,255,0.85)";
+        bgCtx.textAlign = "center";
+        bgCtx.fillText("PLUME SOURCE", SRC.x * 10, SRC.y * 10 - SRC.rCulm * 10 - 8);
+        bgCtx.fillStyle = "rgba(203, 213, 225, 0.65)";
+        bgCtx.fillText("clutter shadow", SHADOWS[0].x * 10, SHADOWS[0].y * 10 - SHADOWS[0].r * 10 - 5);
+        bgCtx.fillText("clutter shadow", SHADOWS[1].x * 10, SHADOWS[1].y * 10 + SHADOWS[1].r * 10 + 14);
+      }
+
+      function initSim(newSeed) {
+        if (newSeed !== undefined) seed = newSeed;
+        rng = mulberry32(seed);
+        simTime = 0;
+        selectedId = null;
+
+        const N = parseInt(nSlider.value, 10);
+        const blindFrac = parseInt(blindSlider.value, 10) / 100;
+        const biasDeg = parseFloat(biasSlider.value);
+        const mode = modeSelect.value;
+        const nBlind = Math.round(N * blindFrac);
+
+        robots = [];
+        const cols = Math.ceil(Math.sqrt(N));
+        for (let i = 0; i < N; i++) {
+          const row = Math.floor(i / cols);
+          const col = i % cols;
+          const x = 11 + col * 2.35 + (rng() - 0.5) * 0.4;
+          const y = 30 - (cols * 2.35) / 2 + row * 2.35 + (rng() - 0.5) * 0.4;
+          const blind = i < nBlind;
+          const yawBias = (randn(rng) * biasDeg * Math.PI) / 180;
+          robots.push({
+            id: i,
+            x,
+            y,
+            vx: 0,
+            vy: 0,
+            blind,
+            yawBias,
+            culminated: false,
+            brain: makeBrain({ mode }),
+            inbox: [],
+            mapIds: []
+          });
+        }
+        updateHUD();
+      }
+
+      function stepSim() {
+        const noiseStd = parseFloat(noiseSlider.value);
+        simTime += DT;
+
+        // 1. Gather noisy observations & contacts
+        const readings = robots.map((r) => {
+          if (r.blind) return null;
+          const raw = samplePlume(r.x, r.y) + randn(rng) * noiseStd;
+          return Math.max(0, Math.min(1, raw));
+        });
+
+        const nextInboxes = robots.map(() => []);
+
+        for (let i = 0; i < robots.length; i++) {
+          const r = robots[i];
+          const contacts = [];
+          for (let j = 0; j < robots.length; j++) {
+            if (i === j) continue;
+            const o = robots[j];
+            const dx = o.x - r.x;
+            const dy = o.y - r.y;
+            const d = Math.hypot(dx, dy);
+            if (d <= CONTACT_DIST) {
+              const trueAngle = Math.atan2(dy, dx);
+              contacts.push({
+                id: o.id,
+                dist: d,
+                relAngle: trueAngle - r.yawBias,
+                val: readings[j],
+                blind: o.blind
+              });
+            }
+          }
+
+          const act = r.brain({
+            dt: DT,
+            id: r.id,
+            blind: r.blind,
+            heading: r.yawBias,
+            plume: readings[i],
+            contacts,
+            inbox: r.inbox,
+            culminated: r.culminated
+          });
+
+          r.vx = act.vx;
+          r.vy = act.vy;
+          r.mapIds = act.mapIds || [];
+
+          // Deliver gossip outbox only to touching neighbors
+          if (act.outbox) {
+            for (let c = 0; c < contacts.length; c++) {
+              nextInboxes[contacts[c].id].push(act.outbox);
+            }
+          }
+        }
+
+        for (let i = 0; i < robots.length; i++) {
+          robots[i].inbox = nextInboxes[i];
+        }
+
+        // 2. Integrate positions + soft-body collision + wall bounds
+        for (let i = 0; i < robots.length; i++) {
+          const r = robots[i];
+          r.x += r.vx * DT;
+          r.y += r.vy * DT;
+        }
+
+        // Pairwise overlap resolution
+        const minDist = 2.02 * ROBOT_R;
+        for (let i = 0; i < robots.length; i++) {
+          for (let j = i + 1; j < robots.length; j++) {
+            const a = robots[i];
+            const b = robots[j];
+            const dx = b.x - a.x;
+            const dy = b.y - a.y;
+            const d = Math.hypot(dx, dy) || 0.001;
+            if (d < minDist) {
+              const push = (minDist - d) * 0.5;
+              const nx = dx / d;
+              const ny = dy / d;
+              if (!a.culminated) { a.x -= nx * push; a.y -= ny * push; }
+              if (!b.culminated) { b.x += nx * push; b.y += ny * push; }
+            }
+          }
+        }
+
+        // Arena bounds & culmination check
+        for (let i = 0; i < robots.length; i++) {
+          const r = robots[i];
+          r.x = Math.max(ROBOT_R + 0.5, Math.min(WORLD_W - ROBOT_R - 0.5, r.x));
+          r.y = Math.max(ROBOT_R + 0.5, Math.min(WORLD_H - ROBOT_R - 0.5, r.y));
+          if (!r.culminated) {
+            const dSrc = Math.hypot(r.x - SRC.x, r.y - SRC.y);
+            if (dSrc <= SRC.rCulm) {
+              r.culminated = true;
+            }
+          }
+        }
+      }
+
+      function drawSim() {
+        ctx.drawImage(bgCanvas, 0, 0);
+
+        // Draw selected robot's private gossip body map links
+        if (selectedId !== null && robots[selectedId]) {
+          const sel = robots[selectedId];
+          ctx.strokeStyle = "rgba(245, 158, 11, 0.85)";
+          ctx.lineWidth = 2;
+          for (let i = 0; i < sel.mapIds.length; i++) {
+            const nb = robots[sel.mapIds[i]];
+            if (!nb) continue;
+            ctx.beginPath();
+            ctx.moveTo(sel.x * 10, sel.y * 10);
+            ctx.lineTo(nb.x * 10, nb.y * 10);
+            ctx.stroke();
+          }
+        }
+
+        // Draw robots
+        for (let i = 0; i < robots.length; i++) {
+          const r = robots[i];
+          const px = r.x * 10;
+          const py = r.y * 10;
+          const pr = ROBOT_R * 10;
+
+          ctx.beginPath();
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          if (r.culminated) {
+            ctx.fillStyle = "#7c9a92";
+          } else if (r.blind) {
+            ctx.fillStyle = "#c97b63";
+          } else {
+            ctx.fillStyle = "#3b5b6d";
+          }
+          ctx.fill();
+
+          if (r.id === selectedId) {
+            ctx.strokeStyle = "#f59e0b";
+            ctx.lineWidth = 3;
+          } else {
+            ctx.strokeStyle = "rgba(255,255,255,0.8)";
+            ctx.lineWidth = 1.4;
+          }
+          ctx.stroke();
+
+          // Small velocity direction tick
+          const spd = Math.hypot(r.vx, r.vy);
+          if (spd > 0.2) {
+            ctx.beginPath();
+            ctx.moveTo(px, py);
+            ctx.lineTo(px + (r.vx / spd) * (pr * 0.75), py + (r.vy / spd) * (pr * 0.75));
+            ctx.strokeStyle = "rgba(255,255,255,0.75)";
+            ctx.lineWidth = 1.4;
+            ctx.stroke();
+          }
+        }
+      }
+
+      function updateHUD() {
+        let nAll = robots.length;
+        let nSighted = 0, nBlind = 0;
+        let cAll = 0, cSighted = 0, cBlind = 0;
+        for (const r of robots) {
+          if (r.blind) {
+            nBlind++;
+            if (r.culminated) cBlind++;
+          } else {
+            nSighted++;
+            if (r.culminated) cSighted++;
+          }
+          if (r.culminated) cAll++;
+        }
+        hudTime.textContent = simTime.toFixed(1) + " s";
+        hudAll.textContent = Math.round((cAll / Math.max(1, nAll)) * 100) + "%";
+        hudSighted.textContent = nSighted ? Math.round((cSighted / nSighted) * 100) + "%" : "—";
+        hudBlind.textContent = nBlind ? Math.round((cBlind / nBlind) * 100) + "%" : "—";
+        if (selectedId !== null && robots[selectedId]) {
+          hudMap.textContent = robots[selectedId].mapIds.length + " peers";
+        } else {
+          hudMap.textContent = "—";
+        }
+      }
+
+      // Click / Tap selection on canvas
+      canvas.addEventListener("click", (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const wx = ((e.clientX - rect.left) / rect.width) * WORLD_W;
+        const wy = ((e.clientY - rect.top) / rect.height) * WORLD_H;
+        let best = null;
+        let bestD = 3.0;
+        for (const r of robots) {
+          const d = Math.hypot(r.x - wx, r.y - wy);
+          if (d < bestD) {
+            bestD = d;
+            best = r.id;
+          }
+        }
+        selectedId = best;
+        updateHUD();
+        drawSim();
+      });
+
+      // Control bindings
+      blindSlider.addEventListener("input", () => {
+        blindVal.textContent = blindSlider.value + "%";
+        initSim(seed);
+      });
+      noiseSlider.addEventListener("input", () => {
+        noiseVal.textContent = parseFloat(noiseSlider.value).toFixed(2);
+      });
+      biasSlider.addEventListener("input", () => {
+        biasVal.innerHTML = biasSlider.value + "&deg;";
+        initSim(seed);
+      });
+      nSlider.addEventListener("input", () => {
+        nVal.textContent = nSlider.value;
+        initSim(seed);
+      });
+      modeSelect.addEventListener("change", () => initSim(seed));
+      resetBtn.addEventListener("click", () => {
+        paused = false;
+        pauseBtn.textContent = "Pause";
+        initSim((seed + 137) % 100000);
+      });
+      pauseBtn.addEventListener("click", () => {
+        paused = !paused;
+        pauseBtn.textContent = paused ? "Resume" : "Pause";
+      });
+
+      let frameCount = 0;
+      function loop() {
+        if (!paused) {
+          stepSim();
+          stepSim(); // 2 physics substeps per animation frame
+          frameCount++;
+          if (frameCount % 4 === 0) updateHUD();
+        }
+        drawSim();
+        requestAnimationFrame(loop);
+      }
+
+      /* ----------------------------------------------------------
+         Data-Driven SVG Charts (Exact Sweep Numbers)
+         ---------------------------------------------------------- */
+      function renderChart1() {
+        const data = [
+          { label: "Slugbot v4", sub: "body-map plane fit", all: 65.5, sighted: 66.4, blind: 63.8 },
+          { label: "Lone EMA", sub: "2.5 s filter", all: 47.0, sighted: 56.6, blind: 31.6 },
+          { label: "Touch-only", sub: "no body map", all: 44.2, sighted: 54.2, blind: 29.2 },
+          { label: "BEECLUST", sub: "wait-on-hit", all: 4.2, sighted: 3.0, blind: 5.9 }
+        ];
+        const W = 740, H = 310;
+        const m = { t: 28, r: 20, b: 56, l: 48 };
+        const pw = W - m.l - m.r;
+        const ph = H - m.t - m.b;
+        const yScale = (v) => m.t + ph - (v / 80) * ph;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grouped bar chart of culmination rates">`;
+        // Gridlines
+        [0, 20, 40, 60, 80].forEach((tick) => {
+          const y = yScale(tick);
+          svg += `<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" stroke="#e4dfd7" stroke-width="1"/>`;
+          svg += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-family="-apple-system,sans-serif" font-size="11" fill="#64748b">${tick}%</text>`;
+        });
+
+        const groupW = pw / data.length;
+        const barW = 28;
+        const colors = { all: "#1e293b", sighted: "#3b5b6d", blind: "#c97b63" };
+
+        data.forEach((d, i) => {
+          const gx = m.l + i * groupW + groupW / 2;
+          const vals = [
+            { k: "all", v: d.all, dx: -barW - 4 },
+            { k: "sighted", v: d.sighted, dx: 0 },
+            { k: "blind", v: d.blind, dx: barW + 4 }
+          ];
+          vals.forEach((b) => {
+            const x = gx + b.dx - barW / 2;
+            const y = yScale(b.v);
+            const h = yScale(0) - y;
+            svg += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW}" height="${h.toFixed(1)}" rx="3" fill="${colors[b.k]}"/>`;
+            svg += `<text x="${(x + barW / 2).toFixed(1)}" y="${(y - 5).toFixed(1)}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10.5" font-weight="600" fill="${colors[b.k]}">${b.v.toFixed(1)}%</text>`;
+          });
+          svg += `<text x="${gx}" y="${H - 26}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" fill="#1e293b">${d.label}</text>`;
+          svg += `<text x="${gx}" y="${H - 11}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="10.5" fill="#64748b">${d.sub}</text>`;
+        });
+
+        // Legend
+        const leg = [
+          { label: "All", c: colors.all, x: W - 210 },
+          { label: "Sighted", c: colors.sighted, x: W - 155 },
+          { label: "Blind (40%)", c: colors.blind, x: W - 85 }
+        ];
+        leg.forEach((l) => {
+          svg += `<rect x="${l.x}" y="6" width="10" height="10" rx="2" fill="${l.c}"/>`;
+          svg += `<text x="${l.x + 14}" y="15" font-family="-apple-system,sans-serif" font-size="11" fill="#475569">${l.label}</text>`;
+        });
+        svg += `</svg>`;
+        document.getElementById("chart1").innerHTML = svg;
+      }
+
+      function renderChart2() {
+        const pts = [
+          { shape: "6×4", D: 8, hz: 2.24 },
+          { shape: "8×3", D: 9, hz: 2.50 },
+          { shape: "12×2", D: 12, hz: 3.74 },
+          { shape: "24×1", D: 23, hz: 7.28 }
+        ];
+        const W = 740, H = 285;
+        const m = { t: 24, r: 34, b: 46, l: 56 };
+        const pw = W - m.l - m.r;
+        const ph = H - m.t - m.b;
+
+        const xMin = Math.log10(6), xMax = Math.log10(30);
+        const yMin = Math.log10(1.5), yMax = Math.log10(10);
+        const xScale = (d) => m.l + ((Math.log10(d) - xMin) / (xMax - xMin)) * pw;
+        const yScale = (f) => m.t + ph - ((Math.log10(f) - yMin) / (yMax - yMin)) * ph;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Log-log scaling plot of gossip rate vs hop diameter">`;
+        [2, 3, 5, 8, 10].forEach((f) => {
+          const y = yScale(f);
+          svg += `<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" stroke="#e4dfd7" stroke-width="1"/>`;
+          svg += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-family="-apple-system,sans-serif" font-size="11" fill="#64748b">${f} Hz</text>`;
+        });
+        [8, 10, 15, 20, 25].forEach((d) => {
+          const x = xScale(d);
+          svg += `<line x1="${x}" y1="${m.t}" x2="${x}" y2="${H - m.b}" stroke="#f0ece6" stroke-width="1"/>`;
+          svg += `<text x="${x}" y="${H - m.b + 16}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" fill="#64748b">D=${d}</text>`;
+        });
+
+        // Fitted line f = 0.214 * D^1.13
+        const x1 = xScale(7.2), y1 = yScale(0.214 * Math.pow(7.2, 1.13));
+        const x2 = xScale(25), y2 = yScale(0.214 * Math.pow(25, 1.13));
+        svg += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#3b5b6d" stroke-width="2.2" stroke-dasharray="6,4"/>`;
+        svg += `<text x="${(xScale(15.5)).toFixed(1)}" y="${(yScale(5.6)).toFixed(1)}" font-family="-apple-system,sans-serif" font-size="12" font-weight="700" fill="#3b5b6d">Fit: f &#x221D; D^1.13</text>`;
+
+        pts.forEach((p) => {
+          const x = xScale(p.D);
+          const y = yScale(p.hz);
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5.5" fill="#c97b63" stroke="#ffffff" stroke-width="2"/>`;
+          svg += `<text x="${(x + 9).toFixed(1)}" y="${(y - 7).toFixed(1)}" font-family="-apple-system,sans-serif" font-size="11" font-weight="600" fill="#1e293b">${p.shape} (${p.hz.toFixed(2)} Hz)</text>`;
+        });
+
+        svg += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#475569">Topological Hop Diameter D (log scale, fixed N = 24)</text>`;
+        svg += `</svg>`;
+        document.getElementById("chart2").innerHTML = svg;
+      }
+
+      function renderChart3() {
+        const pts = [
+          { deg: 0.0, mean: 59.0, sd: 11.0 },
+          { deg: 8.6, mean: 48.5, sd: 12.5 },
+          { deg: 17.2, mean: 54.5, sd: 13.0 },
+          { deg: 28.6, mean: 36.5, sd: 11.5 },
+          { deg: 45.8, mean: 30.0, sd: 10.5 }
+        ];
+        const W = 740, H = 285;
+        const m = { t: 24, r: 30, b: 46, l: 52 };
+        const pw = W - m.l - m.r;
+        const ph = H - m.t - m.b;
+        const xScale = (d) => m.l + (d / 50) * pw;
+        const yScale = (v) => m.t + ph - (v / 80) * ph;
+
+        let svg = `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Line chart of culmination vs compass bias">`;
+        // Safe operating region <17 deg
+        svg += `<rect x="${m.l}" y="${m.t}" width="${(xScale(17.2) - m.l).toFixed(1)}" height="${ph}" fill="rgba(124, 154, 146, 0.12)"/>`;
+        svg += `<text x="${(m.l + 8)}" y="${m.t + 16}" font-family="-apple-system,sans-serif" font-size="11" font-weight="600" fill="#527067">&lt;17&deg; safe calibration zone</text>`;
+
+        [0, 20, 40, 60, 80].forEach((tick) => {
+          const y = yScale(tick);
+          svg += `<line x1="${m.l}" y1="${y}" x2="${W - m.r}" y2="${y}" stroke="#e4dfd7" stroke-width="1"/>`;
+          svg += `<text x="${m.l - 8}" y="${y + 4}" text-anchor="end" font-family="-apple-system,sans-serif" font-size="11" fill="#64748b">${tick}%</text>`;
+        });
+
+        // Polyline
+        const poly = pts.map((p) => `${xScale(p.deg).toFixed(1)},${yScale(p.mean).toFixed(1)}`).join(" ");
+        svg += `<polyline points="${poly}" fill="none" stroke="#3b5b6d" stroke-width="2.5"/>`;
+
+        pts.forEach((p) => {
+          const x = xScale(p.deg);
+          const y = yScale(p.mean);
+          const yTop = yScale(Math.min(80, p.mean + p.sd));
+          const yBot = yScale(Math.max(0, p.mean - p.sd));
+          // Error bar
+          svg += `<line x1="${x.toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${x.toFixed(1)}" y2="${yBot.toFixed(1)}" stroke="#94a3b8" stroke-width="1.6"/>`;
+          svg += `<line x1="${(x - 4).toFixed(1)}" y1="${yTop.toFixed(1)}" x2="${(x + 4).toFixed(1)}" y2="${yTop.toFixed(1)}" stroke="#94a3b8" stroke-width="1.6"/>`;
+          svg += `<line x1="${(x - 4).toFixed(1)}" y1="${yBot.toFixed(1)}" x2="${(x + 4).toFixed(1)}" y2="${yBot.toFixed(1)}" stroke="#94a3b8" stroke-width="1.6"/>`;
+          // Point
+          svg += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5" fill="#3b5b6d" stroke="#ffffff" stroke-width="2"/>`;
+          svg += `<text x="${x.toFixed(1)}" y="${(y - 10).toFixed(1)}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" font-weight="700" fill="#1e293b">${p.mean.toFixed(1)}%</text>`;
+          svg += `<text x="${x.toFixed(1)}" y="${H - m.b + 16}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11" fill="#64748b">${p.deg}&deg;</text>`;
+        });
+
+        svg += `<text x="${m.l + pw / 2}" y="${H - 8}" text-anchor="middle" font-family="-apple-system,sans-serif" font-size="11.5" font-weight="600" fill="#475569">Per-Robot Compass Calibration Bias s.d. (&sigma; yaw)</text>`;
+        svg += `</svg>`;
+        document.getElementById("chart3").innerHTML = svg;
+      }
+
+      // Initialize everything on load
+      window.addEventListener("load", () => {
+        renderBackgroundField();
+        initSim(42);
+        renderChart1();
+        renderChart2();
+        renderChart3();
+        requestAnimationFrame(loop);
+      });
+    })();
+  </script>
+</body>
+</html>
